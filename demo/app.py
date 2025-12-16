@@ -36,16 +36,20 @@ FEATURE_NAME_MAP = {
     "CoapplicantIncome": "Co-applicant Income",
     "TotalIncome": "Total Household Income",
     "LoanAmount": "Loan Amount",
-    "LoanAmount_log": "Loan Amount (log-scaled)",
-    "Loan_Amount_Term": "Loan Term (months)",
+    "LoanAmount_log": "Loan Amount",
+    "Loan_Amount_Term": "Loan Term",
     "Credit_History": "Credit History",
-    "Gender_Male": "Gender (Male)",
-    "Married_Yes": "Marital Status (Married)",
-    "Education_Not Graduate": "Education (Not Graduate)",
-    "Self_Employed_Yes": "Self Employed",
-    "Property_Area_Semiurban": "Property Area (Semi-Urban)",
-    "Property_Area_Urban": "Property Area (Urban)"
-}
+    "Gender_Male": "Gender",
+    "Married_Yes": "Marital Status",
+    "Dependents_1": "Dependents",
+    "Dependents_2": "Dependents",
+    "Dependents_3+": "Dependents",
+    "Education_Not Graduate": "Education Level",
+    "Self_Employed_Yes": "Employment Type",
+    "Property_Area_Urban": "Property Area",
+    "Property_Area_Semiurban": "Property Area",
+    }
+
 def prettify_feature_names(features):
     return [FEATURE_NAME_MAP.get(f, f) for f in features]
 
@@ -67,8 +71,8 @@ education = st.selectbox("Education", ["Graduate", "Not Graduate"])
 self_employed = st.selectbox("Self Employed", ["No", "Yes"])
 property_area = st.selectbox("Property Area", ["Urban", "Semiurban", "Rural"])
 
-app_income = st.number_input("Applicant Income", min_value=0, value=5000)
-coapp_income = st.number_input("Coapplicant Income", min_value=0, value=0)
+app_income = st.number_input("Applicant's Annual Income", min_value=0, value=5000)
+coapp_income = st.number_input("Coapplicant's Annual Income", min_value=0, value=0)
 loan_amount = st.number_input("Loan Amount", min_value=0, value=150)
 loan_term = st.number_input("Loan Term (months)", min_value=12, value=360)
 credit_history = st.selectbox("Credit History", [1.0, 0.0])
