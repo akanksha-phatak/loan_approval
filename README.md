@@ -1,103 +1,126 @@
 # 🏦 Loan Approval Prediction System
 
-An end-to-end machine learning system that predicts loan approval decisions using applicant financial and demographic data.  
-The project includes model training, explainable AI, and an interactive web application deployed using Streamlit.
+An end-to-end machine learning application that predicts whether a loan application will be approved based on applicant financial and credit-related details.  
+The project also includes **model explainability (SHAP)** and a **deployed Streamlit web app** for real-time predictions.
 
 ---
 
-## 🚀 Project Overview
+## 🚀 Live Demo
+👉 Streamlit App: <PASTE YOUR STREAMLIT LINK HERE>
 
-Banks and fintech companies evaluate multiple factors before approving a loan.  
-This project automates that decision-making process using supervised machine learning while maintaining transparency through explainable AI.
+---
+
+## 📌 Problem Statement
+Manual loan approval processes are time-consuming and subjective.  
+This project automates loan approval decisions using supervised machine learning, while also explaining *why* a particular decision was made.
+
+---
+
+## 🧠 Solution Overview
+- Built a classification model to predict loan approval
+- Focused on **financial and credit-relevant features** to reduce noise and bias
+- Deployed an interactive web app for real-time predictions
+- Added explainability using SHAP to make predictions transparent
 
 ---
 
 ## 📊 Dataset
-
-- Source: Kaggle – Loan Prediction Dataset
-- Rows: 614
+- Source: Public loan approval dataset (Kaggle / Analytics Vidhya)
+- Files stored under the `data/` directory
+- Records: ~600 loan applications
 - Target Variable: `Loan_Status` (Approved / Rejected)
-
-### Key Features:
-- Applicant Income
-- Co-applicant Income
-- Loan Amount
-- Loan Term
-- Credit History
-- Education, Employment, Property Area
-
-> **Note:** Identifier columns such as `Loan_ID` were removed to prevent data leakage.
 
 ---
 
-## 🛠️ ML Pipeline
+## ⚙️ Machine Learning Pipeline
+1. Data loading and cleaning  
+2. Exploratory Data Analysis (EDA)  
+3. Feature engineering:
+   - TotalIncome
+   - Log-transformed LoanAmount  
+4. Encoding categorical variables  
+5. Feature scaling  
+6. Model training and evaluation  
 
-1. Data Cleaning & Missing Value Imputation  
-2. Feature Engineering  
-   - Total Income
-   - Log-scaled Loan Amount
-3. One-hot Encoding (Categorical Features)
-4. Feature Scaling
-5. Model Training
-   - Logistic Regression (baseline)
-   - Random Forest (final model)
+---
+
+## 🧪 Models Used
+- Logistic Regression (baseline)
+- **Random Forest Classifier (final model)**
 
 ---
 
 ## 📈 Model Performance
-
-- **Validation Accuracy:** ~86%
-- **ROC-AUC Score:** ~0.85
-
-Random Forest was selected due to its ability to capture non-linear feature interactions.
+- Validation Accuracy: ~86%
+- ROC-AUC Score: ~0.85
 
 ---
 
-## 🔍 Explainable AI (SHAP)
-
-To ensure transparency, SHAP (SHapley Additive exPlanations) was used to explain model decisions.
-
-### What SHAP Shows:
-- Which features influenced approval or rejection
-- Direction and magnitude of impact
-- Feature-level contributions for individual predictions
-
-Example insights:
-- Higher total income increases approval probability
-- Positive credit history strongly supports approval
-- Larger loan amounts may reduce approval chances
-
-SHAP visualizations are saved in the `/images` folder for reproducibility.
+## 🔍 Explainability (SHAP)
+- Integrated SHAP to explain individual predictions
+- Visualizes top features influencing approval or rejection
+- Improves transparency and trust in model decisions
 
 ---
 
-## 🌐 Interactive Web App (Streamlit)
-
-The Streamlit app allows users to:
-- Simulate loan applications
-- Adjust approval threshold
-- View approval probability and risk category
-- Understand *why* a decision was made using SHAP explanations
-
----
-
-## ⚠️ Disclaimer
-
-This system is intended as a **decision-support tool**.  
-Predictions should not be used as the sole basis for loan approval decisions.
+## 🖥️ Web Application (Streamlit)
+Key features:
+- Clean form-based UI (no increment buttons)
+- Uses only model-relevant features
+- Adjustable approval threshold
+- Real-time prediction
+- “Why this decision?” section with SHAP visualization
 
 ---
 
-## 🧑‍💻 Tech Stack
-
-- Python
-- Pandas, NumPy
-- Scikit-learn
-- SHAP
-- Streamlit
-- Matplotlib
+## 📷 Visual Outputs
+The `images/` directory contains:
+- SHAP feature importance plots
+- Model evaluation visualizations
+- Supporting EDA figures
 
 ---
 
-## 🔗 Live Demo
-(Added after deployment)
+## 🛠️ Tech Stack
+- Python  
+- Pandas, NumPy  
+- Scikit-learn  
+- SHAP  
+- Streamlit  
+- Git & GitHub  
+
+---
+
+## 📁 Project Structure
+loan_approval/
+│
+├── data/
+│ └── loan_data.csv
+│
+├── images/
+│ └── *.png
+│
+├── demo/
+│ └── app.py # Streamlit application
+│
+├── models/
+│ └── loan_approval_model.joblib
+│
+├── src/
+│ └── loan_approval_eda_and_model.py
+│
+├── README.md
+├── requirements.txt
+
+
+---
+
+## 🎯 Business Impact
+- Automates loan approval decisions
+- Reduces manual effort and bias
+- Improves transparency in banking and fintech workflows
+
+---
+
+## 👩‍💻 Author
+**Akanksha Phatak**
