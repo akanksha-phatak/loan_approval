@@ -1,7 +1,3 @@
-# =====================================
-# Loan Approval Prediction - Streamlit
-# =====================================
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -10,27 +6,28 @@ import os
 import shap
 import matplotlib.pyplot as plt
 
-# -------------------------------
+# ----------------------------------
+# App config
+# ----------------------------------
+st.set_page_config(page_title="Loan Approval Predictor", layout="centered")
+
+# ----------------------------------
 # Paths
-# -------------------------------
+# ----------------------------------
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "models", "loan_approval_model.joblib")
-IMG_DIR = os.path.join(BASE_DIR, "images")
-os.makedirs(IMG_DIR, exist_ok=True)
 
-# -------------------------------
+# ----------------------------------
 # Load model
-# -------------------------------
+# ----------------------------------
 model_data = joblib.load(MODEL_PATH)
 model = model_data["model"]
 scaler = model_data["scaler"]
 columns = model_data["columns"]
 
-explainer = shap.TreeExplainer(model)
-
-# -------------------------------
-# Human-readable feature names
-# -------------------------------
+# ----------------------------------
+# Feature name mapping
+# ----------------------------------
 FEATURE_NAME_MAP = {
     "ApplicantIncome": "Applicant Income",
     "CoapplicantIncome": "Co-applicant Income",
@@ -44,119 +41,182 @@ FEATURE_NAME_MAP = {
     "Dependents_1": "Dependents",
     "Dependents_2": "Dependents",
     "Dependents_3+": "Dependents",
-    "Education_Not Graduate": "Education Level",
-    "Self_Employed_Yes": "Employment Type",
-    "Property_Area_Urban": "Property Area",
-    "Property_Area_Semiurban": "Property Area",
-    }
+}
 
 def prettify_feature_names(features):
     return [FEATURE_NAME_MAP.get(f, f) for f in features]
 
-# -------------------------------
-# App UI
-# -------------------------------
-st.set_page_config(page_title="Loan Approval Prediction", layout="centered")
+# ----------------------------------
+# UI
+# ----------------------------------
 st.title("🏦 Loan Approval Prediction System")
+st.markdown(
+    "Fill in applicant details and click **Predict Loan Approval** to see the decision and explanation."
+)
 
-threshold = st.slider("Approval Threshold", 0.3, 0.7, 0.5, 0.05)
+# =========================================================
+# SECTION 1: APPLICANT PROFILE
+# =========================================================
+st.subheader("👤 Applicant Profile")
 
-# -------------------------------
-# Inputs
-# -------------------------------
 gender = st.selectbox("Gender", ["Male", "Female"])
-married = st.selectbox("Married", ["Yes", "No"])
+married = st.selectbox("Marital Status", ["Married", "Not Married"])
 dependents = st.selectbox("Dependents", ["0", "1", "2", "3+"])
-education = st.selectbox("Education", ["Graduate", "Not Graduate"])
-self_employed = st.selectbox("Self Employed", ["No", "Yes"])
-property_area = st.selectbox("Property Area", ["Urban", "Semiurban", "Rural"])
 
-app_income = st.number_input("Applicant's Annual Income", min_value=0, value=5000)
-coapp_income = st.number_input("Coapplicant's Annual Income", min_value=0, value=0)
-loan_amount = st.number_input("Loan Amount", min_value=0, value=150)
-loan_term = st.number_input("Loan Term (months)", min_value=12, value=360)
-credit_history = st.selectbox("Credit History", [1.0, 0.0])
+# =========================================================
+# SECTION 2: FINANCIAL INFORMATION
+# =========================================================
+st.subheader("💰 Financial Information")
 
-# -------------------------------
-# Prediction
-# -------------------------------
-if st.button("Predict Loan Approval"):
-    df = pd.DataFrame([{
-        "Gender": gender,
-        "Married": married,
-        "Dependents": dependents,
-        "Education": education,
-        "Self_Employed": self_employed,
-        "ApplicantIncome": app_income,
-        "CoapplicantIncome": coapp_income,
+applicant_income = st.text_input(
+    "Applicant's Annual Income",
+    placeholder="e.g. 50000"
+)
+
+coapplicant_income = st.text_input(
+    "Co-applicant's Annual Income",
+    placeholder="e.g. 20000 or 0 if none"
+)
+
+loan_amount = st.text_input(
+    "Loan Amount",
+    placeholder="e.g. 150000"
+)
+
+loan_term = st.selectbox(
+    "Loan Term (months)",
+    [12, 24, 36, 48, 60, 84, 120]
+)
+
+# =========================================================
+# SECTION 3: CREDIT INFORMATION
+# =========================================================
+st.subheader("📊 Credit Information")
+
+credit_history = st.selectbox(
+    "Credit History",
+    ["Good (1)", "Bad (0)"]
+)
+
+# =========================================================
+# SECTION 4: BANK POLICY
+# =========================================================
+st.subheader("🏦 Bank Policy")
+
+threshold = st.slider(
+    "Approval Threshold (Risk Appetite)",
+    0.30, 0.80, 0.50, 0.05
+)
+
+# =========================================================
+# ACTION BUTTON
+# =========================================================
+predict_clicked = st.button("🔍 Predict Loan Approval")
+
+# =========================================================
+# RUN MODEL ONLY AFTER BUTTON CLICK
+# =========================================================
+if predict_clicked:
+
+    if not applicant_income or not loan_amount:
+        st.error("Please fill in all required financial fields.")
+        st.stop()
+
+    try:
+        applicant_income = float(applicant_income)
+        coapplicant_income = float(coapplicant_income) if coapplicant_income else 0.0
+        loan_amount = float(loan_amount)
+    except ValueError:
+        st.error("Please enter valid numeric values.")
+        st.stop()
+
+    credit_history_val = 1 if credit_history.startswith("Good") else 0
+
+    # Prepare input
+    input_dict = {
+        "ApplicantIncome": applicant_income,
+        "CoapplicantIncome": coapplicant_income,
         "LoanAmount": loan_amount,
         "Loan_Amount_Term": loan_term,
-        "Credit_History": credit_history,
-        "Property_Area": property_area
-    }])
+        "Credit_History": credit_history_val,
+        "Gender_Male": 1 if gender == "Male" else 0,
+        "Married_Yes": 1 if married == "Yes" else 0,
+        "Dependents_1": 1 if dependents == "1" else 0,
+        "Dependents_2": 1 if dependents == "2" else 0,
+        "Dependents_3+": 1 if dependents == "3+" else 0,
+    }
 
-    df["TotalIncome"] = df["ApplicantIncome"] + df["CoapplicantIncome"]
-    df["LoanAmount_log"] = np.log1p(df["LoanAmount"])
+    df_input = pd.DataFrame([input_dict])
+    df_input["TotalIncome"] = df_input["ApplicantIncome"] + df_input["CoapplicantIncome"]
+    df_input["LoanAmount_log"] = np.log1p(df_input["LoanAmount"])
 
-    df_encoded = pd.get_dummies(df, drop_first=True)
-    df_encoded = df_encoded.reindex(columns=columns, fill_value=0)
+    df_input = df_input.reindex(columns=columns, fill_value=0)
+    df_scaled = scaler.transform(df_input)
 
-    df_scaled = scaler.transform(df_encoded)
-
+    # Prediction
     prob = model.predict_proba(df_scaled)[0][1]
     decision = "APPROVED ✅" if prob >= threshold else "REJECTED ❌"
 
-    if prob >= 0.7:
-        risk = "Low Risk 🟢"
-    elif prob >= threshold:
-        risk = "Medium Risk 🟡"
-    else:
-        risk = "High Risk 🔴"
-
     st.subheader(f"Decision: {decision}")
-    st.write(f"Approval Probability: **{prob:.2%}**")
-    st.write(f"Applicant Risk Level: **{risk}**")
+    st.write(f"Approval Probability: **{prob * 100:.2f}%**")
 
-    # -------------------------------
-    # Explainability
-    # -------------------------------
+    # =====================================================
+    # SHAP EXPLANATION
+    # =====================================================
     with st.expander("Why this decision?"):
-        shap_vals = explainer.shap_values(df_encoded)
-        shap_vals = shap_vals[1] if isinstance(shap_vals, list) else shap_vals
-        shap_vals = np.array(shap_vals).flatten()[:len(columns)]
 
-        impacts = sorted(
-            zip(columns, shap_vals),
-            key=lambda x: abs(x[1]),
-            reverse=True
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer(df_scaled)
+
+        # Get SHAP values for the single prediction
+        shap_df = pd.DataFrame(
+            shap_values.values,
+            columns=shap_values.feature_names
         )
 
-        st.write("### Top contributing factors:")
-        for feat, impact in impacts[:3]:
-            name = FEATURE_NAME_MAP.get(feat, feat)
-            direction = "increased" if impact > 0 else "decreased"
-            st.write(f"- **{name}** {direction} approval probability")
+        # Convert to long format
+        shap_long = shap_df.T.reset_index()
+        shap_long.columns = ["feature_raw", "shap_value"]
 
-        fig, ax = plt.subplots(figsize=(6,4))
-        pretty_features = prettify_feature_names(columns)
-
-        shap.bar_plot(
-            shap_vals,
-            feature_names=pretty_features,
-            max_display=10,
-            show=False
+        # Clean feature names
+        shap_long["feature_clean"] = shap_long["feature_raw"].apply(
+            lambda x: FEATURE_NAME_MAP.get(x, x)
         )
 
+        # Aggregate one-hot encoded features
+        shap_agg = (
+            shap_long
+            .groupby("feature_clean", as_index=False)["shap_value"]
+            .sum()
+        )
+
+        shap_agg["abs_impact"] = shap_agg["shap_value"].abs()
+        shap_agg = shap_agg.sort_values("abs_impact", ascending=False).head(10)
+
+        # Plot
+        plt.figure(figsize=(7, 4))
+        colors = shap_agg["shap_value"].apply(
+            lambda x: "red" if x > 0 else "blue"
+        )
+
+        plt.barh(
+            shap_agg["feature_clean"],
+            shap_agg["shap_value"],
+            color=colors
+        )
+
+        plt.xlabel("Impact on Approval Decision")
+        plt.title("Top Factors Influencing Loan Approval")
+        plt.gca().invert_yaxis()
         plt.tight_layout()
-        plt.savefig(os.path.join(IMG_DIR, "shap_feature_importance.png"), dpi=150)
-        plt.close()
-        st.pyplot(fig)
+        st.pyplot(plt)
 
-# -------------------------------
+
+
+
+# ----------------------------------
 # Disclaimer
-# -------------------------------
-st.markdown("---")
-st.caption(
-    "⚠️ This tool provides ML-based decision support and should not be used "
-    "as the sole basis for loan approval."
+# ----------------------------------
+st.markdown(
+    "_This system is a decision-support tool and should not be used as the sole basis for loan approval._"
 )
